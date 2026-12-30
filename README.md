@@ -17,13 +17,13 @@ Does the Target variant produce a statistically and practically significant impr
 **Analysis Objectives**
 1. Test whether Target outperforms Control on four metrics: Engagement, Duration Played, Payment Rate, and Premium Rate.
 2. Measure effect size to judge business relevance, not only statistical significance.
-3. Check whether the conversion lift is driven by subscription-tier composition (confounding).
+3. Check how subscription tier is distributed across groups and whether Payment Rate differs by tier.
 4. Monitor Total Users after implementation to validate the A/B test result.
 5. Provide a data-backed rollout recommendation.
 
 **Hypotheses** (α = 5%)
 - H0: There is no difference in the mean/proportion of the metric between Target and Control.
-- H1: The mean/proportion of the metric is higher in Target than in Control.
+- H1: The mean/proportion of the metric differs between Target and Control (two-sided).
 
 ## 3. Analysis
 
@@ -62,7 +62,7 @@ With 50,000 users per group, the sample size far exceeds what is needed to detec
 - Welch's t-test for continuous metrics (Engagement, Duration Played)
 - Two-proportion z-test for binary metrics (Payment, Premium)
 - Cohen's d for effect size
-- Segment check by subscription tier to rule out confounding
+- Chi-square test of subscription tier balance, plus a descriptive Payment Rate breakdown by tier
 - Linear regression for the post-implementation Total Users trend
 
 **A/B Test Results**
@@ -79,8 +79,9 @@ With 50,000 users per group, the sample size far exceeds what is needed to detec
 **Insights**
 - H0 is rejected for all four metrics.
 - Effect sizes are large (Cohen's d ≈ 2.0 for Engagement, ≈ 1.3 for Duration Played), so the difference is meaningful in practice, not just statistically.
-- The Payment Rate lift holds in both tiers: Target reaches 79.9% for Free and 79.8% for Premium users, versus about 69.5–69.9% in Control. The gain is a real effect of the variant, not a subscription-tier composition effect.
-- Engagement and Duration Played rise together with conversion, which suggests that more relevant personalization drives users to listen more and then pay.
+- Payment Rate by tier is 79.9% (Free) and 79.8% (Premium) in Target, versus 69.9% and 69.5% in Control. This breakdown is descriptive.
+- **Subscription tier is very unbalanced:** 80.3% Premium in Target versus 59.7% in Control. If the tier was recorded before the test, this points to a randomization problem. If it was recorded after, it is an outcome and cannot be used to rule out confounding. The timing needs to be confirmed.
+- Engagement, Duration Played, and Payment Rate are all higher in Target. This analysis does not show that one causes another.
 
 **Post-Implementation Monitoring**
 
@@ -103,8 +104,8 @@ With 50,000 users per group, the sample size far exceeds what is needed to detec
 
 ## 4. Recommendations and Actionable Insights
 
-1. **Roll out the Target variant to all users permanently.** All four metrics improved significantly, and post-implementation data points the same way.
-2. **Prioritize onboarding and communication for Free-tier users.** Target lifts Premium Rate by +20.5 pp (59.7% → 80.3%), so messaging that highlights the new personalization can accelerate Free-to-Premium conversion.
+1. **Before rolling out, confirm when `Subscription` was recorded and how users were assigned.** If assignment checks out, the results support rolling out the Target variant.
+2. **Treat the Premium Rate gap (+20.5 pp) as unverified** until the timing of `Subscription` is confirmed, and do not base Free-to-Premium campaigns on it yet.
 3. **Report Payment Rate (+10.1 pp, +14.5% relative) as the primary metric to stakeholders.** It is the closest to revenue, while Engagement and Duration Played explain why conversion rises.
 4. **Keep monitoring for at least 4–8 weeks** to confirm the lift is sustained, and add guardrail metrics: churn rate, user complaints, and server load.
 5. **Verify no other campaigns or promotions ran in early March 2026**, so the Total Users increase can be attributed to the Target feature.
